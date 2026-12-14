@@ -9,7 +9,6 @@ import time
 
 import frappe
 from frappe.rate_limiter import rate_limit
-
 from git_deploy import protocol, queue
 
 logger = logging.getLogger(__name__)

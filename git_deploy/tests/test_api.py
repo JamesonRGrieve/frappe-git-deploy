@@ -11,7 +11,6 @@ from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
-
 from git_deploy import api, protocol, queue
 
 SECRET = "test-webhook-secret"

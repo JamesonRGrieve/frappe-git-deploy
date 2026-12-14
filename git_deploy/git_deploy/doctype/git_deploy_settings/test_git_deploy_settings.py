@@ -3,7 +3,6 @@
 
 import frappe
 from frappe.tests import IntegrationTestCase
-
 from git_deploy.tests import schema
 
 SETTINGS = "Git Deploy Settings"
