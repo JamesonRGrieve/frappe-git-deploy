@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import json
+from pathlib import Path
+
+import pytest
 
 from git_deploy import protocol, queue
 
@@ -14,6 +17,16 @@ def test_write_request_replaces_the_pending_one(tmp_path):
 	assert path == tmp_path / "zephyrex_inventory.json"
 	assert json.loads(path.read_text()) == {"sha": "b" * 40, "ref": "refs/heads/main", "requested_at": 1}
 	assert [p.name for p in tmp_path.iterdir()] == ["zephyrex_inventory.json"]
+
+
+def test_write_request_leaves_no_partial_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+	def refuse(_source: str, _target: Path) -> None:
+		raise OSError("disk full")
+
+	monkeypatch.setattr(queue.os, "replace", refuse)
+	with pytest.raises(OSError, match="disk full"):
+		queue.write_request(_request("a" * 40), tmp_path)
+	assert list(tmp_path.iterdir()) == []
 
 
 def test_read_status(tmp_path):

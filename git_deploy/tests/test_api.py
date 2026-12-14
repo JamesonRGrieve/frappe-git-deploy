@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The two guest endpoints against the site's real Git Deploy Settings. Each calls the endpoint under
-frappe's rate limiter (``__wrapped__``): the limit is frappe's own, and a test has no request for it to
-count. The request body and signature header are stood in for, and the queue's file hand-off is
+"""The two guest endpoints against the site's real Git Deploy Settings. ``status`` is called under
+frappe's rate limiter (``__wrapped__``), with no request for it to count; ``deploy`` reads the request,
+so it runs whole, from a stand-in request with an address the limiter counts (a few calls, far below
+its limit). The request body and signature header are stood in for, and the queue's file hand-off is
 replaced, since its directories belong to the host service (tests/test_queue.py tests the queue)."""
 
 import time
@@ -51,13 +52,15 @@ class TestSettings(GitDeployApiCase):
 
 class TestDeploy(GitDeployApiCase):
 	def call(self, body: bytes, signature: str | None) -> tuple[dict[str, str], MagicMock]:
-		request = SimpleNamespace(get_data=lambda cache=False: body)
+		# A request with a method and an address: frappe 16.62's limiter counts it whenever there is a request.
+		request = SimpleNamespace(get_data=lambda cache=False: body, method="POST")
 		with (
 			patch("frappe.request", request, create=True),
+			patch.object(frappe.local, "request_ip", "127.0.0.1", create=True),
 			patch("frappe.get_request_header", return_value=signature) as header,
 			patch.object(queue, "write_request") as write,
 		):
-			result = api.deploy.__wrapped__()
+			result = api.deploy()
 		header.assert_called_once_with(protocol.SIGNATURE_HEADER)
 		return result, write
 

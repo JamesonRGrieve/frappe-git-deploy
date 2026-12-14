@@ -2,8 +2,11 @@
 """The CI client against a real local HTTP server standing in for the site's two endpoints."""
 
 import json
+import runpy
+import sys
 import threading
 import time
+import warnings
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -90,3 +93,19 @@ def test_main_exit_code_follows_the_result(site, monkeypatch):
 	assert client.main([site, "zephyrex_inventory", SHA, "refs/heads/main"]) == 0
 	FakeSite.statuses = [{"sha": SHA, "state": queue.FAILED}]
 	assert client.main([site, "zephyrex_inventory", SHA, "refs/heads/main"]) == 1
+
+
+def test_wait_keeps_polling_through_a_failed_poll(monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(client, "POLL_INTERVAL_S", 0.01)
+	unreachable = client.DeployClient("http://127.0.0.1:9", SECRET)
+	result = unreachable.wait("zephyrex_inventory", SHA, time.monotonic() + 0.1)
+	assert result == {"app": "zephyrex_inventory", "sha": SHA, "state": "timeout"}
+
+
+def test_runs_as_a_script(monkeypatch: pytest.MonkeyPatch) -> None:
+	monkeypatch.setattr(sys, "argv", ["client.py", "only-a-site"])
+	with warnings.catch_warnings():
+		# The module is imported already; runpy warns that it runs it again as __main__.
+		warnings.simplefilter("ignore", RuntimeWarning)
+		with pytest.raises(ValueError, match="not enough values"):
+			runpy.run_module("git_deploy.client", run_name="__main__")
