@@ -24,5 +24,10 @@ Keep the two in step: the request and status paths in `queue.py` are hard-coded 
 
 ## Testing
 
-`uv run --no-project --python 3.14 --with pytest python -I -m pytest`;
-lint `uvx ruff format --check . && uvx ruff check .`.
+**The gate** is `tools/ci.sh`, the ratchet reference (frappe-new-home-warranty 1ef449b) with only its knobs set
+(`PURE_TESTS=tests`, no prefix), run on every push by `.forgejo/workflows/ci.yml` (Forgejo Actions; push
+`gate/<full sha>`). It lints, runs the ratchets (`tools/ratchet.py`, `.ratchet-baseline.json`: strict basedpyright,
+verifytypes, vulture, the scans), then the site tests (`git_deploy/tests/test_api.py`, the settings doctype's test and
+its schema check, `git_deploy/tests/schema.py`) and the pure suite in `tests/` under one 100% coverage floor, then
+install, migrate twice and uninstall. Never build or test on the desktop. The pure suite alone, on a runner:
+`uv run --no-project --python 3.14 --with pytest python -I -m pytest`.

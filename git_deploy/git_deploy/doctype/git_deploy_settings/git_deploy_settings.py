@@ -7,6 +7,20 @@ from git_deploy import protocol
 
 
 class GitDeploySettings(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		apps: DF.SmallText | None
+		branch: DF.Data | None
+		enabled: DF.Check
+		webhook_secret: DF.Password | None
+	# end: auto-generated types
+
 	def validate(self):
 		bad = [a for a in self.allowed_apps() if not protocol.APP_NAME.match(a)]
 		if bad:

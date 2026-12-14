@@ -28,6 +28,15 @@ frappe = ">=16.0.0,<17.0.0"
 testpaths = ["tests"]
 pythonpath = ["."]
 
+[tool.basedpyright]
+# Python stack standard and the operator's 2026-12-14 order (full type coverage): strict, with the error count a
+# one-way ratchet to zero in tools/ratchet.py (.ratchet-baseline.json).
+typeCheckingMode = "strict"
+pythonVersion = "3.14"
+include = ["git_deploy", "tools", "tests"]
+reportMissingTypeStubs = "error"
+reportUnnecessaryTypeIgnoreComment = "error"
+
 [tool.ruff]
 line-length = 110
 target-version = "py314"
@@ -35,6 +44,7 @@ target-version = "py314"
 [tool.ruff.lint]
 select = ["F", "E", "W", "I", "UP", "B"]
 ignore = ["E101", "W191", "E501"]
+typing-modules = ["frappe.types.DF"]
 
 [tool.ruff.format]
 quote-style = "double"
