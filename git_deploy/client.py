@@ -17,6 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from typing import cast
 
 from git_deploy import protocol, queue
 
@@ -41,7 +42,7 @@ class DeployClient:
 		req.add_header("Accept", "application/json")
 		with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_S) as r:
 			message = json.loads(r.read()).get("message", {})
-		return message if isinstance(message, dict) else {}
+		return cast("dict[str, object]", message) if isinstance(message, dict) else {}
 
 	def request_deploy(self, request: protocol.DeployRequest) -> dict[str, object]:
 		body = request.body()

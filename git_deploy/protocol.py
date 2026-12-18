@@ -13,6 +13,7 @@ import hmac
 import json
 import re
 from dataclasses import dataclass
+from typing import cast
 
 SIGNATURE_HEADER = "X-Git-Deploy-Signature"
 SIGNATURE_PREFIX = "sha256="
@@ -65,7 +66,13 @@ def verify(
 		raise DeployRejected("body is not JSON") from e
 	if not isinstance(data, dict):
 		raise DeployRejected("body is not an object")
-	app, sha, ref, timestamp = data.get("app"), data.get("sha"), data.get("ref"), data.get("timestamp")
+	fields = cast("dict[str, object]", data)
+	app, sha, ref, timestamp = (
+		fields.get("app"),
+		fields.get("sha"),
+		fields.get("ref"),
+		fields.get("timestamp"),
+	)
 	if not isinstance(app, str) or not APP_NAME.match(app) or app not in allowed_apps:
 		raise DeployRejected(f"app not allowed: {app!r}")
 	if not isinstance(sha, str) or not FULL_SHA.match(sha):
