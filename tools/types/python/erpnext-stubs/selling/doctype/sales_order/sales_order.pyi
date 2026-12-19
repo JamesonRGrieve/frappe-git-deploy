@@ -6,15 +6,24 @@ from collections.abc import Generator as _Generator
 from contextlib import contextmanager
 
 from _typeshed import Incomplete
+# The child-table controllers its DF.Table fields name (the source imports them under TYPE_CHECKING).
+from erpnext.accounts.doctype.item_wise_tax_detail.item_wise_tax_detail import ItemWiseTaxDetail
+from erpnext.accounts.doctype.payment_schedule.payment_schedule import PaymentSchedule
+from erpnext.accounts.doctype.pricing_rule_detail.pricing_rule_detail import PricingRuleDetail
+from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import SalesTaxesandCharges
+from erpnext.selling.doctype.sales_order_item.sales_order_item import SalesOrderItem
+from erpnext.selling.doctype.sales_team.sales_team import SalesTeam
+from erpnext.stock.doctype.packed_item.packed_item import PackedItem
 import json
 from collections import defaultdict
-from typing import Literal
+from typing import Any, Literal
 import frappe
 import frappe.utils
 from frappe import _, qb
 from frappe.contacts.doctype.address.address import get_company_address
 from frappe.desk.notifications import clear_doctype_notifications
 from frappe.model.document import Document
+from frappe.types import DF
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.utils import get_fetch_values
 from frappe.query_builder import Case
@@ -222,11 +231,12 @@ def set_reserved_serial_batch(row: Incomplete, sre_list: Incomplete, use_serial_
 def set_serial_batch_for_bundle_reservation(target: Incomplete, use_serial_batch_fields: Incomplete, packed_sre: Incomplete) -> Incomplete: ...
 def make_delivery_note(source_name: Incomplete, target_doc: Incomplete = ..., kwargs: Incomplete = ...) -> Incomplete: ...
 def get_qty_net_of_returns(so_item: Incomplete, credit_note_returned_qty: float = ...) -> float: ...
-# sales_order.py:1623: an unsaved Sales Invoice mapped from the order.
+# sales_order.py:1623: an unsaved Sales Invoice mapped from the order. The source's bare `dict`s are a target doc's
+# fields and the JSON args, both keyed by field name: dict[str, Any].
 def make_sales_invoice(
 	source_name: str,
-	target_doc: str | dict | Document | None = ...,
-	args: str | dict | None = ...,
+	target_doc: str | dict[str, Any] | Document | None = ...,
+	args: str | dict[str, Any] | None = ...,
 	ignore_permissions: bool = ...,
 ) -> SalesInvoice: ...
 def make_maintenance_schedule(source_name: Incomplete, target_doc: Incomplete = ...) -> Incomplete: ...

@@ -1,13 +1,25 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Partial stub, drafted from erpnext/selling/doctype/quotation/quotation.py (erpnext v16.62.0, GPL-3.0) by its AST,
-# then edited by hand. Hand-typed: the make_sales_order and make_sales_invoice mappers.
+# then edited by hand. Hand-typed: the make_sales_order and make_sales_invoice mappers (untyped in quotation.py; their
+# dicts are JSON objects, so dict[str, Any], as sales_order.py's make_sales_invoice takes them).
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 from frappe.model.document import Document
+from frappe.types import DF
+from typing import Any
 from collections.abc import Generator as _Generator
 from contextlib import contextmanager
 
 from _typeshed import Incomplete
+# The child-table controllers its DF.Table fields name (the source imports them under TYPE_CHECKING).
+from erpnext.accounts.doctype.item_wise_tax_detail.item_wise_tax_detail import ItemWiseTaxDetail
+from erpnext.accounts.doctype.payment_schedule.payment_schedule import PaymentSchedule
+from erpnext.accounts.doctype.pricing_rule_detail.pricing_rule_detail import PricingRuleDetail
+from erpnext.accounts.doctype.sales_taxes_and_charges.sales_taxes_and_charges import SalesTaxesandCharges
+from erpnext.crm.doctype.competitor_detail.competitor_detail import CompetitorDetail
+from erpnext.selling.doctype.quotation_item.quotation_item import QuotationItem
+from erpnext.setup.doctype.quotation_lost_reason_detail.quotation_lost_reason_detail import QuotationLostReasonDetail
+from erpnext.stock.doctype.packed_item.packed_item import PackedItem
 import json
 import frappe
 from frappe import _
@@ -137,11 +149,19 @@ class Quotation(SellingController):
 def get_list_context(context: Incomplete = ...) -> Incomplete: ...
 def validate_quotation_expiry(source_name: Incomplete) -> Incomplete: ...
 # quotation.py:434 and 604: unsaved documents mapped from the quotation.
-def make_sales_order(source_name: str, target_doc: str | dict | Document | None = ..., args: str | dict | None = ...) -> SalesOrder: ...
+def make_sales_order(
+	source_name: str,
+	target_doc: str | dict[str, Any] | Document | None = ...,
+	args: str | dict[str, Any] | None = ...,
+) -> SalesOrder: ...
 def _make_sales_order(source_name: Incomplete, target_doc: Incomplete = ..., ignore_permissions: Incomplete = ..., args: Incomplete = ...) -> Incomplete: ...
 def set_expired_status() -> Incomplete: ...
 def get_opportunities_of_quotations(quotations: list[str]) -> set[str]: ...
-def make_sales_invoice(source_name: str, target_doc: str | dict | Document | None = ..., args: str | dict | None = ...) -> SalesInvoice: ...
+def make_sales_invoice(
+	source_name: str,
+	target_doc: str | dict[str, Any] | Document | None = ...,
+	args: str | dict[str, Any] | None = ...,
+) -> SalesInvoice: ...
 def _make_sales_invoice(source_name: Incomplete, target_doc: Incomplete = ..., ignore_permissions: Incomplete = ..., args: Incomplete = ...) -> Incomplete: ...
 def _make_customer(source_name: Incomplete, ignore_permissions: Incomplete = ...) -> Incomplete: ...
 def get_existing_customer_name(quotation_to: Incomplete, party_name: Incomplete) -> Incomplete: ...

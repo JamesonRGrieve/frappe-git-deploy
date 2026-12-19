@@ -5,6 +5,11 @@ from collections.abc import Generator as _Generator
 from contextlib import contextmanager
 
 from _typeshed import Incomplete
+# The child-table controllers its DF.Table fields name (the source imports them under TYPE_CHECKING).
+from erpnext.accounts.doctype.advance_taxes_and_charges.advance_taxes_and_charges import AdvanceTaxesandCharges
+from erpnext.accounts.doctype.payment_entry_deduction.payment_entry_deduction import PaymentEntryDeduction
+from erpnext.accounts.doctype.payment_entry_reference.payment_entry_reference import PaymentEntryReference
+from erpnext.accounts.doctype.tax_withholding_entry.tax_withholding_entry import TaxWithholdingEntry
 import json
 from datetime import date
 from functools import reduce
@@ -15,6 +20,7 @@ from frappe.query_builder import Tuple
 from frappe.query_builder.functions import Count
 from frappe.utils import cint, comma_or, flt, getdate, nowdate
 from frappe.utils.data import comma_and, fmt_money, get_link_to_form
+from frappe.types import DF
 from pypika import Case
 from pypika.functions import Coalesce, Sum
 import erpnext
