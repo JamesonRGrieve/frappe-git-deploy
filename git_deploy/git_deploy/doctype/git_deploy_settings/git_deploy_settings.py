@@ -20,7 +20,7 @@ class GitDeploySettings(Document):
 		webhook_secret: DF.Password | None
 	# end: auto-generated types
 
-	def validate(self):
+	def validate(self) -> None:
 		bad = [a for a in self.allowed_apps() if not protocol.APP_NAME.match(a)]
 		if bad:
 			frappe.throw(_("Not an app name: {0}").format(", ".join(bad)))
