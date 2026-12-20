@@ -7,6 +7,7 @@ app_publisher = "Zephyrex Technologies Limited"
 app_description = "Deploy Frappe apps to a site when CI pushes to their branch: a signed webhook queues the deploy, a root service on the host runs it"
 app_email = "info@zephyrex.ca"
 app_license = "AGPL-3.0-or-later"
-app_version = _version
+app_version: str = _version
 
-required_apps = ["frappe"]
+# The type is a comment because bench reads this line as text: it needs `required_apps = [`.
+required_apps = ["frappe"]  # type: list[str]
