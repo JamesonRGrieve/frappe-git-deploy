@@ -2,7 +2,7 @@
 [project]
 name = "git_deploy"
 authors = [
-    { name = "Zephyrex Technologies Limited", email = "jameson@zephyrex.ca" }
+    { name = "Zephyrex Technologies Limited", email = "info@zephyrex.ca" }
 ]
 description = "Deploy Frappe apps to a site when CI pushes to their branch: a signed webhook queues the deploy, a root service on the host runs it"
 requires-python = ">=3.14,<3.15"
