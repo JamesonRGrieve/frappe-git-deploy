@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -34,6 +35,6 @@ def test_read_status(tmp_path: Path) -> None:
 	(tmp_path / "zephyrex_inventory.json").write_text(
 		json.dumps({"sha": "a" * 40, "state": queue.SUCCEEDED, "detail": "", "updated_at": 5})
 	)
-	status = queue.read_status("zephyrex_inventory", tmp_path)
+	status = cast("queue.DeployStatus", queue.read_status("zephyrex_inventory", tmp_path))
 	assert status == queue.DeployStatus("zephyrex_inventory", "a" * 40, queue.SUCCEEDED, "", 5)
 	assert status.as_dict()["state"] == queue.SUCCEEDED
