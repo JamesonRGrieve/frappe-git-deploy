@@ -57,8 +57,12 @@ class TestSettings(GitDeployApiCase):
 
 class TestDeploy(GitDeployApiCase):
 	def call(self, body: bytes, signature: str | None) -> tuple[dict[str, str], MagicMock]:
+		def get_data(cache: bool = False) -> bytes:
+			del cache
+			return body
+
 		# A request with a method and an address: frappe 16.62's limiter counts it whenever there is a request.
-		request = SimpleNamespace(get_data=lambda cache=False: body, method="POST")
+		request = SimpleNamespace(get_data=get_data, method="POST")
 		with (
 			patch("frappe.request", request, create=True),
 			patch.object(frappe.local, "request_ip", "127.0.0.1", create=True),

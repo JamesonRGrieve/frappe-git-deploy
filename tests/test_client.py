@@ -37,7 +37,7 @@ class FakeSite(BaseHTTPRequestHandler):
 	def do_GET(self):
 		self._reply(FakeSite.statuses.pop(0) if len(FakeSite.statuses) > 1 else FakeSite.statuses[0])
 
-	def log_message(self, _format: str, *_args: object) -> None:
+	def log_message(self, format: str, *args: object) -> None:
 		pass
 
 
