@@ -21,7 +21,7 @@ from typing import cast
 
 from git_deploy import protocol, queue
 
-logger = logging.getLogger("git_deploy.client")
+logger: logging.Logger = logging.getLogger("git_deploy.client")
 
 REQUEST_TIMEOUT_S = 30
 POLL_INTERVAL_S = 10

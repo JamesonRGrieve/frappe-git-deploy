@@ -6,20 +6,16 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable
-from importlib import import_module
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, cast
 
 import frappe
+from frappe.rate_limiter import rate_limit
 from git_deploy import protocol, queue
 
 if TYPE_CHECKING:
 	from git_deploy.git_deploy.doctype.git_deploy_settings.git_deploy_settings import GitDeploySettings
 
-_F = TypeVar("_F", bound=Callable[..., Any])
-_rate_limit = cast("Callable[..., Callable[[_F], _F]]", import_module("frappe.rate_limiter").rate_limit)
-
-logger = logging.getLogger(__name__)
+logger: logging.Logger = logging.getLogger(__name__)
 
 SETTINGS = "Git Deploy Settings"
 RATE_LIMIT_CALLS = 30
@@ -28,7 +24,7 @@ REJECTED = "Deploy request rejected"
 
 
 def _settings() -> tuple[str, frozenset[str], frozenset[str]]:
-	settings: GitDeploySettings = cast(Any, frappe.get_cached_doc(SETTINGS))
+	settings: GitDeploySettings = cast("GitDeploySettings", frappe.get_cached_doc(SETTINGS))
 	if not settings.enabled:
 		return "", frozenset(), frozenset()
 	secret = settings.get_password("webhook_secret", raise_exception=False) or ""
@@ -38,7 +34,7 @@ def _settings() -> tuple[str, frozenset[str], frozenset[str]]:
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-@_rate_limit(limit=RATE_LIMIT_CALLS, seconds=RATE_LIMIT_WINDOW_S)
+@rate_limit(limit=RATE_LIMIT_CALLS, seconds=RATE_LIMIT_WINDOW_S)
 def deploy() -> dict[str, str]:
 	secret, apps, refs = _settings()
 	body = frappe.request.get_data(cache=True)
@@ -56,7 +52,7 @@ def deploy() -> dict[str, str]:
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
-@_rate_limit(limit=RATE_LIMIT_CALLS, seconds=RATE_LIMIT_WINDOW_S)
+@rate_limit(limit=RATE_LIMIT_CALLS, seconds=RATE_LIMIT_WINDOW_S)
 def status(app: str) -> dict[str, str | int]:
 	_, apps, _ = _settings()
 	if app not in apps:

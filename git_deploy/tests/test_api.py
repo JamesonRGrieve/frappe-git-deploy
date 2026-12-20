@@ -5,13 +5,19 @@ so it runs whole, from a stand-in request with an address the limiter counts (a 
 its limit). The request body and signature header are stood in for, and the queue's file hand-off is
 replaced, since its directories belong to the host service (tests/test_queue.py tests the queue)."""
 
+from __future__ import annotations
+
 import time
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
 from git_deploy import api, protocol, queue
+
+if TYPE_CHECKING:
+	from git_deploy.git_deploy.doctype.git_deploy_settings.git_deploy_settings import GitDeploySettings
 
 SECRET = "test-webhook-secret"
 APP = "git_deploy"
@@ -27,7 +33,7 @@ class GitDeployApiCase(IntegrationTestCase):
 		frappe.clear_document_cache(api.SETTINGS, api.SETTINGS)
 
 	def configure(self, enabled: int, branch: str | None, apps: str, secret: str) -> None:
-		settings = frappe.get_single(api.SETTINGS)
+		settings: GitDeploySettings = cast("GitDeploySettings", frappe.get_single(api.SETTINGS))
 		settings.enabled = enabled
 		settings.branch = branch
 		settings.apps = apps

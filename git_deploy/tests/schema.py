@@ -11,7 +11,7 @@ import inspect
 
 import frappe
 from frappe.model import no_value_fields, table_fields
-from frappe.model.base_document import get_controller
+from frappe.model.document import get_controller
 from frappe.tests import IntegrationTestCase
 
 PARENT_FIELDS = ("parent", "parentfield", "parenttype")

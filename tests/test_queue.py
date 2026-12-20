@@ -7,11 +7,11 @@ import pytest
 from git_deploy import protocol, queue
 
 
-def _request(sha):
+def _request(sha: str) -> protocol.DeployRequest:
 	return protocol.DeployRequest(app="zephyrex_inventory", sha=sha, ref="refs/heads/main", timestamp=1)
 
 
-def test_write_request_replaces_the_pending_one(tmp_path):
+def test_write_request_replaces_the_pending_one(tmp_path: Path) -> None:
 	queue.write_request(_request("a" * 40), tmp_path)
 	path = queue.write_request(_request("b" * 40), tmp_path)
 	assert path == tmp_path / "zephyrex_inventory.json"
@@ -29,7 +29,7 @@ def test_write_request_leaves_no_partial_file(tmp_path: Path, monkeypatch: pytes
 	assert list(tmp_path.iterdir()) == []
 
 
-def test_read_status(tmp_path):
+def test_read_status(tmp_path: Path) -> None:
 	assert queue.read_status("zephyrex_inventory", tmp_path) is None
 	(tmp_path / "zephyrex_inventory.json").write_text(
 		json.dumps({"sha": "a" * 40, "state": queue.SUCCEEDED, "detail": "", "updated_at": 5})

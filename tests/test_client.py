@@ -7,6 +7,7 @@ import sys
 import threading
 import time
 import warnings
+from collections.abc import Generator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -21,7 +22,7 @@ class FakeSite(BaseHTTPRequestHandler):
 	received: list[tuple[bytes, str | None]] = []
 	statuses: list[dict[str, object]] = []
 
-	def _reply(self, message):
+	def _reply(self, message: object) -> None:
 		body = json.dumps({"message": message}).encode()
 		self.send_response(200)
 		self.send_header("Content-Type", "application/json")
@@ -36,12 +37,12 @@ class FakeSite(BaseHTTPRequestHandler):
 	def do_GET(self):
 		self._reply(FakeSite.statuses.pop(0) if len(FakeSite.statuses) > 1 else FakeSite.statuses[0])
 
-	def log_message(self, *args):
+	def log_message(self, _format: str, *_args: object) -> None:
 		pass
 
 
 @pytest.fixture
-def site(monkeypatch):
+def site(monkeypatch: pytest.MonkeyPatch) -> Generator[str]:
 	monkeypatch.setattr(client, "POLL_INTERVAL_S", 0)
 	FakeSite.received = []
 	server = ThreadingHTTPServer(("127.0.0.1", 0), FakeSite)
@@ -51,7 +52,7 @@ def site(monkeypatch):
 	server.shutdown()
 
 
-def test_request_is_signed_so_the_site_accepts_it(site):
+def test_request_is_signed_so_the_site_accepts_it(site: str) -> None:
 	FakeSite.statuses = [{"sha": SHA, "state": queue.SUCCEEDED}]
 	request = protocol.DeployRequest(
 		app="zephyrex_inventory", sha=SHA, ref="refs/heads/main", timestamp=int(time.time())
@@ -71,7 +72,7 @@ def test_request_is_signed_so_the_site_accepts_it(site):
 	)
 
 
-def test_wait_skips_the_previous_deploy_until_its_own_finishes(site):
+def test_wait_skips_the_previous_deploy_until_its_own_finishes(site: str) -> None:
 	FakeSite.statuses = [
 		{"sha": "0" * 40, "state": queue.SUCCEEDED},
 		{"sha": SHA, "state": queue.RUNNING},
@@ -81,13 +82,13 @@ def test_wait_skips_the_previous_deploy_until_its_own_finishes(site):
 	assert result["state"] == queue.ROLLED_BACK
 
 
-def test_wait_times_out(site):
+def test_wait_times_out(site: str) -> None:
 	FakeSite.statuses = [{"sha": "0" * 40, "state": queue.SUCCEEDED}]
 	result = client.DeployClient(site, SECRET).wait("zephyrex_inventory", SHA, time.monotonic() + 0.2)
 	assert result["state"] == "timeout"
 
 
-def test_main_exit_code_follows_the_result(site, monkeypatch):
+def test_main_exit_code_follows_the_result(site: str, monkeypatch: pytest.MonkeyPatch) -> None:
 	monkeypatch.setenv("GIT_DEPLOY_SECRET", SECRET)
 	FakeSite.statuses = [{"sha": SHA, "state": queue.SUCCEEDED}]
 	assert client.main([site, "zephyrex_inventory", SHA, "refs/heads/main"]) == 0

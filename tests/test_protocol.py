@@ -12,12 +12,15 @@ APPS = frozenset({"zephyrex_inventory"})
 REFS = frozenset({"refs/heads/main"})
 
 
-def _request(**overrides):
-	fields = {"app": "zephyrex_inventory", "sha": SHA, "ref": "refs/heads/main", "timestamp": NOW} | overrides
-	return protocol.DeployRequest(**fields)
+def _request(
+	app: str = "zephyrex_inventory", sha: str = SHA, ref: str = "refs/heads/main", timestamp: int = NOW
+) -> protocol.DeployRequest:
+	return protocol.DeployRequest(app=app, sha=sha, ref=ref, timestamp=timestamp)
 
 
-def _verify(body, signature=None, secret=SECRET, now=NOW):
+def _verify(
+	body: bytes, signature: str | None = None, secret: str = SECRET, now: float = NOW
+) -> protocol.DeployRequest:
 	sig = protocol.sign(body, SECRET) if signature is None else signature
 	return protocol.verify(body, sig, secret, now, APPS, REFS)
 
@@ -53,7 +56,7 @@ def test_body_is_canonical_json():
 		(b"x" * (protocol.MAX_BODY_BYTES + 1), None, SECRET, NOW),
 	],
 )
-def test_rejects(body, signature, secret, now):
+def test_rejects(body: bytes, signature: str | None, secret: str, now: float) -> None:
 	with pytest.raises(protocol.DeployRejected):
 		_verify(body, signature, secret, now)
 
