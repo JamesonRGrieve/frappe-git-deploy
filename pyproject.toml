@@ -40,6 +40,9 @@ stubPath = "tools/types/python"
 exclude = ["tools/types/python"]
 reportMissingTypeStubs = "error"
 reportUnnecessaryTypeIgnoreComment = "error"
+# Frappe's public API is full of underscore names (frappe._dict, frappe._, frappe._lt), and the rule flags every use
+# of one from another module, so it is off; tools/types/python/frappe-stubs/__init__.pyi says why at _dict.
+reportPrivateUsage = false
 
 [tool.ruff]
 line-length = 110
